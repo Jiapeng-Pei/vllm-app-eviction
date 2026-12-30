@@ -8,7 +8,7 @@
  "client": "python benchmark_serving_multi_turn.py --model Qwen/Qwen3-1.7B --served-model-name bench --url http://127.0.0.1:8200 --input-file ~/vllm-app-eviction/bench/workloads/default24.json --num-clients 4 --max-active-conversations 24 --seed 0",
  "vllm": "0.36.0",
  "torch": "2.14.0",
- "commit": "dbd82b4404b747333fca1e789ef661bad6e33cc8",
+ "commit": "97f1e322c5d339fcbb9329557242ef9e597dae61",
  "gpu_before": {
   "used_mib": 2845,
   "free_mib": 9149,

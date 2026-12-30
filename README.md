@@ -6,7 +6,7 @@ Unofficial implementation of APP (Ling et al., [arXiv:2612.16206](https://arxiv.
 ## Results
 
 When conversations take turns, APP recomputes 35% to 51% fewer prompt tokens than LRU, and mean time to first token is 10% to 16% lower.
-It is no faster than LRU when conversations return at random. On this machine, not offloading at all was faster still, in both setups where it was measured.
+LHD, an older policy, did as well or better wherever it ran. APP is no faster than LRU when conversations return at random. On this machine, not offloading at all was faster still, in both setups where it was measured.
 
 Mean time to first token relative to LRU at the same seed, lower is better. Median of 3 seeds, range in brackets.
 
@@ -79,6 +79,17 @@ The same setting loads `LHDCachePolicy` from `kv_eviction.lhd` and `RREvictCache
 - **Overhead.** The policy takes 1.3 ms (LRU 0.5 ms) per request at the 99th percentile with 16,384 blocks.
 
 ARC is the version in vLLM 0.36.0. A [fix](https://github.com/vllm-project/vllm/pull/78393) for its ghost hits was merged later, so newer versions may do better.
+
+## Limitations
+
+- The GPU benchmark uses synthetic conversations, two small models and one GPU. Mooncake's real requests were only replayed, so they have hit rates but no latencies.
+- Offloading may pay off elsewhere. On an A100 with pinned memory, [jaisurya27/kv-offload-eviction](https://github.com/jaisurya27/kv-offload-eviction) reports lower latency with offloading than without on tool-agent traffic.
+- LHD, RR-Evict and the configuration without offloading did not run in every setup.
+- The rule that infers conversations from prompts is ours and was only checked on synthetic load.
+- Models with more than one KV cache group, such as hybrid models, are not supported.
+- vLLM calls its plugin interface for eviction policies experimental. Only version 0.36.0 was tested.
+
+[docs/decisions.md](docs/decisions.md) lists the choices made along the way.
 
 ## Reproduce
 
