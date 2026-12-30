@@ -20,8 +20,8 @@ from importlib.metadata import version
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BYTES_PER_TOKEN = 114688    # both models: 28 layers x 2 x 8 heads x 128 dims x 2 bytes
 GPU_KV_BYTES = 24576 * BYTES_PER_TOKEN
-MIN_FREE_MIB = 8000    # above what GPU_FRACTION asks for
-GPU_FRACTION = "0.62"
+MIN_FREE_MIB = 8900    # above what GPU_FRACTION asks for
+GPU_FRACTION = "0.72"
 MODELS = {"1.7b": "Qwen/Qwen3-1.7B", "0.6b": "Qwen/Qwen3-0.6B"}
 WORKLOADS = {"default24": ("default24", []), "conv72": ("conv72", []), "random72": ("conv72", ["--conversation-sampling", "random"])}
 POLICIES = {"lru": ("lru", None), "arc": ("arc", None), "app": ("APPCachePolicy", "kv_eviction.app"),

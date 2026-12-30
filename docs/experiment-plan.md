@@ -10,7 +10,7 @@ is fixed, all affected runs are repeated and the README says so.
 - Load: vLLM's own `benchmarks/multi_turn/benchmark_serving_multi_turn.py`, unmodified, 4 clients, 24 active conversations, no conversation ids.
 - `default24` is the official `generate_multi_turn.json`. `conv72` changes only `num_conversations` to 72. `random72` adds `--conversation-sampling random`.
 - Each run: wait for an idle GPU, start a new server, send 3 short unrelated requests, read `/metrics`, run the load, read `/metrics`, stop the server.
-- One option differs from vLLM's defaults beyond the list above: `--gpu-memory-utilization 0.62`. It only affects the memory check at startup, which fails at the default when a desktop also uses the GPU. The KV cache size is set explicitly.
+- One option differs from vLLM's defaults beyond the list above: `--gpu-memory-utilization 0.72`. It only affects the memory check at startup, which fails at the default when a desktop also uses the GPU. The KV cache size is set explicitly.
 
 ## Runs
 Seeds 0, 1, 2. The order of the policies rotates with the seed. If time runs out, later stages are cut.
