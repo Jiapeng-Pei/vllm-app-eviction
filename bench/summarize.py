@@ -17,7 +17,7 @@ ORDER = ["none", "lru", "arc", "rr", "lhd", "app"]
 # Quantities compared with LRU as "this run / LRU run"
 RELATIVE = ["ttft_mean", "ttft_p50", "ttft_p90", "ttft_p99", "tpot_mean", "requests_per_s", "computed_per_request", "ttft_same_requests"]
 ABSOLUTE = ["ttft_mean", "ttft_p50", "ttft_p90", "ttft_p99", "tpot_mean", "requests_per_s", "gpu_share", "cpu_share", "computed_share", "computed_per_request",
-            "preemptions", "requests"]
+            "preemptions", "requests", "queue_ms", "prefill_ms", "load_gb_per_s", "store_gb_per_s"]
 
 
 def percentile(values, q):
@@ -46,6 +46,13 @@ def load(path):
     def delta(name, label=""):
         return metric(after, name, label) - metric(before, name, label)
 
+    def per_request_ms(name):
+        return 1000 * delta(f"vllm:{name}_seconds_sum") / delta(f"vllm:{name}_seconds_count")
+
+    def speed(kind):
+        seconds = delta(f"vllm:kv_offload_{kind}_time_total")
+        return delta(f"vllm:kv_offload_{kind}_bytes_total") / seconds / 1e9 if seconds else ""
+
     source = "vllm:prompt_tokens_by_source_total"
     prompt, computed = delta("vllm:prompt_tokens_total"), delta(source, 'source="local_compute"')
     ttft = [r["ttft_ms"] for r in stats]
@@ -55,7 +62,8 @@ def load(path):
                requests_per_s=len(stats) / float(re.search(r"runtime_sec = ([\d.]+)", log)[1]),
                gpu_share=delta(source, 'source="local_cache_hit"') / prompt, cpu_share=delta(source, 'source="external_kv_transfer"') / prompt,
                computed_share=computed / prompt, computed_per_request=computed / len(stats), preemptions=delta("vllm:num_preemptions_total"),
-               evictions=delta("vllm:kv_offload_cpu_chunk_evictions_total"), free_gpu_mib=meta["gpu_after"]["free_mib"])
+               evictions=delta("vllm:kv_offload_cpu_chunk_evictions_total"), free_gpu_mib=meta["gpu_after"]["free_mib"],
+               queue_ms=per_request_ms("request_queue_time"), prefill_ms=per_request_ms("request_prefill_time"), load_gb_per_s=speed("load"), store_gb_per_s=speed("store"))
     return row, {(r["conversation_id"], r["input_num_turns"]): r["ttft_ms"] for r in stats}
 
 

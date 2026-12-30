@@ -18,9 +18,9 @@ def main():
     scenarios = list(dict.fromkeys((r["model"], r["workload"], r["cpu_tokens"]) for r in rows))
     data = {(r["model"], r["workload"], r["cpu_tokens"], r["policy"]): r for r in rows}
     shown = [[p for p in POLICIES if (*s, p[0]) in data] for s in scenarios]
-    fig, axes = plt.subplots(len(scenarios), 2, figsize=(9, .75 * len(scenarios) + .23 * sum(map(len, shown)) + .6), sharex="col", squeeze=False,
-                             gridspec_kw=dict(height_ratios=[len(p) + .6 for p in shown], hspace=.55, wspace=.08))
     plt.rcParams["font.family"] = "DejaVu Sans"
+    fig, axes = plt.subplots(len(scenarios), 2, figsize=(9, .75 * len(scenarios) + .23 * sum(map(len, shown)) + .6), sharex="col", squeeze=False,
+                             gridspec_kw=dict(height_ratios=[len(p) + .6 for p in shown], hspace=.55, wspace=.12))
     for i, (scenario, policies) in enumerate(zip(scenarios, shown)):
         for j, (metric, title) in enumerate(COLUMNS):
             ax = axes[i][j]
@@ -44,7 +44,7 @@ def main():
                 model, workload, tokens = scenario
                 ax.set_title(f"{model}, {workload}, CPU pool of {int(tokens):,} tokens", loc="left", fontsize=9, color=INK)
             if i == len(scenarios) - 1:
-                ax.set_xlabel(f"{title}, relative to LRU (lower is better)", fontsize=9, color=SOFT)
+                ax.set_xlabel(f"{title}, LRU = 1, lower is better", fontsize=9, color=SOFT)
     for j in (0, 1):
         low, high = axes[0][j].get_xlim()
         axes[0][j].set_xlim(low, high + .06 * (high - low))
