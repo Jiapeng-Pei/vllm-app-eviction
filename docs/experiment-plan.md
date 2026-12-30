@@ -56,5 +56,5 @@ LHD is expected to beat APP under round-robin load, and APP to gain little over 
 - Runs with failed requests, or with less than 300 MiB of free GPU memory after the load, are flagged.
 
 ## Known limits
-- The ARC in vLLM 0.36.0 puts a chunk that returns from a ghost list into T1, not T2. A [fix](https://github.com/vllm-project/vllm/pull/78393) was merged on 2026-12-28. The baseline is the released version.
+- The ARC in vLLM 0.36.0 puts a chunk that returns from a ghost list into T1, not T2. A [fix](https://github.com/vllm-project/vllm/pull/78393) was merged on 2026-12-29. The baseline is the released version.
 - One GPU, small models, synthetic conversations, closed-loop clients.
