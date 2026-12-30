@@ -1,0 +1,26 @@
+{
+ "model": "Qwen/Qwen3-1.7B",
+ "workload": "default24",
+ "cpu_tokens": 32768,
+ "policy": "app",
+ "seed": 0,
+ "server": "vllm serve Qwen/Qwen3-1.7B --served-model-name bench --host 127.0.0.1 --port 8200 --block-size 64 --max-model-len 10240 --max-num-seqs 16 --kv-cache-memory-bytes 2818572288 --gpu-memory-utilization 0.72 --kv-transfer-config '{\"kv_connector\": \"OffloadingConnector\", \"kv_role\": \"kv_both\", \"kv_connector_extra_config\": {\"cpu_bytes_to_use\": 3758096384, \"eviction_policy\": \"APPCachePolicy\", \"cache_policy_module_path\": \"kv_eviction.app\"}}'",
+ "client": "python benchmark_serving_multi_turn.py --model Qwen/Qwen3-1.7B --served-model-name bench --url http://127.0.0.1:8200 --input-file ~/vllm-app-eviction/bench/workloads/default24.json --num-clients 4 --max-active-conversations 24 --seed 0",
+ "vllm": "0.36.0",
+ "torch": "2.14.0",
+ "commit": "dbd82b4404b747333fca1e789ef661bad6e33cc8",
+ "gpu_before": {
+  "used_mib": 2841,
+  "free_mib": 9157,
+  "utilization": 1.0,
+  "waited_s": 0
+ },
+ "gpu_after": {
+  "used_mib": 9343,
+  "free_mib": 2655
+ },
+ "memory_released": true,
+ "started": "2026-12-30 03:10:45",
+ "client_seconds": 45.9,
+ "total_seconds": 67.0
+}
