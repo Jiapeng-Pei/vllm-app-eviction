@@ -166,14 +166,14 @@ class LHDCachePolicy(CachePolicy):
             def allowed(key):
                 return key in self.evictable and key not in protected and not (spare_retained and self.chunks[key].retained)
 
-            tails = {key for key in self.tails if allowed(key)}
+            tails = {key: None for key in self.tails if allowed(key)}    # not a set, whose order varies between runs
             while tails and len(victims) < n:
                 worst = min(tails, key=rank)
-                tails.discard(worst)
+                del tails[worst]
                 key, bound = worst, min(map(rank, tails), default=None)
                 while key is not None and len(victims) < n and allowed(key):
                     if bound is not None and rank(key) > bound:    # a shared, more recently used chunk
-                        tails.add(key)
+                        tails[key] = None
                         break
                     chunk, key_above = self._drop(key)
                     victims.append((key, chunk))
